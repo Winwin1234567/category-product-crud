@@ -1,7 +1,7 @@
 from django.shortcuts import render,redirect,get_object_or_404
-from .forms import ProductCategoryForm
+
 from .models import ProductCategory
-from .forms import ProductForm
+
 # Create your views here.
 
 from .models import Product
@@ -15,29 +15,33 @@ def category_list(request):
 
 def add_category(request):
     if request.method == "POST":
-        form = ProductCategoryForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect("category_success")  # redirect after saving
-    else:
-        form = ProductCategoryForm()
-
-    return render(request, "categories/add_category.html", {"form": form})
-
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+        if name:  # simple validation
+            ProductCategory.objects.create(name=name, description=description)
+            return redirect("category_list")  # or any success page
+    return render(request, "categories/add_category.html")
 
 def category_success(request):
     return render(request, "categories/success.html")
 
+
+
+
 def update_category(request, pk):
-    category = get_object_or_404(ProductCategory, pk=pk)
+    category = get_object_or_404(ProductCategory, id=pk)
+
     if request.method == "POST":
-        form = ProductCategoryForm(request.POST, instance=category)
-        if form.is_valid():
-            form.save()
-            return redirect("category_list")
-    else:
-        form = ProductCategoryForm(instance=category)
-    return render(request, "categories/add_category.html", {"form": form, "category": category})
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+
+        if name:
+            category.name = name
+            category.description = description
+            category.save()
+            return redirect("category_list")  # redirect to category list
+
+    return render(request, "categories/update_category.html", {"category": category})
 
 def delete_category(request, pk):
     category = get_object_or_404(ProductCategory, pk=pk)
@@ -52,26 +56,51 @@ def product_list(request):
 
 
 
-def add_product(request):
-    if request.method == "POST":
-        form = ProductForm(request.POST, request.FILES)  # ✅ include request.FILES
-        if form.is_valid():
-            form.save()
-            return redirect("product_list")
-    else:
-        form = ProductForm()
-    return render(request, "products/add_product.html", {"form": form})
 
-def update_product(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+def add_product(request):
+    categories = ProductCategory.objects.all()  # to populate select dropdown
+
     if request.method == "POST":
-        form = ProductForm(request.POST, request.FILES, instance=product)
-        if form.is_valid():
-            form.save()
-            return redirect("product_list")
-    else:
-        form = ProductForm(instance=product)
-    return render(request, "products/add_product.html", {"form": form, "product": product})
+        category_id = request.POST.get("category")
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+        image = request.FILES.get("image")  # handle file upload
+
+        if category_id and name:
+            category = ProductCategory.objects.get(id=category_id)
+            Product.objects.create(
+                category=category,
+                name=name,
+                description=description,
+                image=image
+            )
+            return redirect("product_list")  # redirect after saving
+
+    return render(request, "products/add_product.html", {"categories": categories})
+ 
+def update_product(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+    categories = ProductCategory.objects.all()
+
+    if request.method == "POST":
+        category_id = request.POST.get("category")
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+        image = request.FILES.get("image")
+
+        if category_id and name:
+            category = ProductCategory.objects.get(id=category_id)
+            product.category = category
+            product.name = name
+            product.description = description
+
+            if image:  # update image only if a new file is uploaded
+                product.image = image
+
+            product.save()
+            return redirect("product_list")  # redirect after updating
+
+    return render(request, "products/update_product.html", {"product": product, "categories": categories})
 
 def delete_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
