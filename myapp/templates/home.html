@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Home - My Django Site{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-4">Welcome to My Products and categories</h1>
+    <p class="lead">Explore our products and categories. Use the navigation above to get started.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg me-2">View Products</a>
+    <a href="{% url 'category_list' %}" class="btn btn-secondary btn-lg">View Categories</a>
+</div>
+
+<hr class="my-5">
+
+<div class="row text-center">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Products</h5>
+                <p class="card-text">Check out all our available products with images and descriptions.</p>
+                <a href="{% url 'product_list' %}" class="btn btn-outline-primary">View Products</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Categories</h5>
+                <p class="card-text">Browse products by category to find what you need quickly.</p>
+                <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">View Categories</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Admin</h5>
+                <p class="card-text">Manage products and categories through the admin panel.</p>
+                <a href="/admin/" class="btn btn-outline-dark">Go to Admin</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

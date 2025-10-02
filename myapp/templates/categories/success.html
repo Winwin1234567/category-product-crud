@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Category Added{% endblock %}
+
+{% block content %}
+<div class="container mt-4 text-center">
+    <h2>✅ Category Added Successfully!</h2>
+    <a href="{% url 'add_category' %}" class="btn btn-success mt-3">Add Another</a>
+    <a href="{% url 'product_list' %}" class="btn btn-secondary mt-3">Go to Products</a>
+</div>
+{% endblock %}
